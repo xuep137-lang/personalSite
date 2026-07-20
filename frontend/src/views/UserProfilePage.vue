@@ -28,7 +28,7 @@ import BlogCard from '@/components/BlogCard.vue'
 
 const route = useRoute()
 const profile = ref<any>(null)
-const posts = ref([])
+const posts = ref<any[]>([])
 const page = ref(1)
 const size = 10
 const total = ref(0)

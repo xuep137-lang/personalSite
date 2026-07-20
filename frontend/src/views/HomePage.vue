@@ -27,7 +27,7 @@ import { ref, onMounted } from 'vue'
 import { blogApi } from '@/api/blog'
 import BlogCard from '@/components/BlogCard.vue'
 
-const posts = ref([])
+const posts = ref<any[]>([])
 const page = ref(1)
 const size = 10
 const total = ref(0)

@@ -24,7 +24,7 @@ import CommentItem from './CommentItem.vue'
 
 const props = defineProps<{ postId: number }>()
 const auth = useAuthStore()
-const comments = ref([])
+const comments = ref<any[]>([])
 const newComment = ref('')
 const sending = ref(false)
 

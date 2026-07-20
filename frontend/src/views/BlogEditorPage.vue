@@ -38,7 +38,7 @@ onMounted(async () => {
     placeholder: '开始写作...',
   })
 
-  quill.getModule('toolbar').addHandler('image', () => {
+  ;(quill.getModule('toolbar') as any).addHandler('image', () => {
     const input = document.createElement('input')
     input.type = 'file'; input.accept = 'image/*'
     input.onchange = async () => {
