@@ -8,7 +8,7 @@
       <p class="summary">{{ post.summary }}</p>
       <div class="meta">
         <span @click.stop="$router.push(`/user/${post.authorId}`)" class="author">
-          <el-avatar :size="20" :src="post.authorAvatar" />
+          <UserAvatar :username="post.authorName" :src="post.authorAvatar" :size="20" />
           {{ post.authorName }}
         </span>
         <span class="stats">{{ post.viewCount }} 阅读 · {{ post.commentCount }} 评论</span>
@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import UserAvatar from '@/components/UserAvatar.vue'
 defineProps<{ post: any }>()
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString('zh-CN')

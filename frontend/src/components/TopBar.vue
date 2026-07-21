@@ -14,7 +14,7 @@
         </el-menu-item>
         <el-sub-menu index="user-menu">
           <template #title>
-            <el-avatar :size="32" :src="auth.user?.avatarUrl" />
+            <UserAvatar :username="auth.user?.username || ''" :src="auth.user?.avatarUrl" :size="32" />
             <span style="margin-left:8px">{{ auth.user?.username }}</span>
           </template>
           <el-menu-item index="/profile" @click="$router.push(`/user/${auth.user?.id}`)">
@@ -35,6 +35,7 @@
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/api/auth'
 import { useRouter } from 'vue-router'
+import UserAvatar from '@/components/UserAvatar.vue'
 
 const auth = useAuthStore()
 const router = useRouter()

@@ -4,7 +4,7 @@
       <h1>{{ post.title }}</h1>
       <div class="post-meta">
         <span @click="$router.push(`/user/${post.authorId}`)" class="author-link">
-          <el-avatar :size="36" :src="authorAvatar" />
+          <UserAvatar :username="authorName" :src="authorAvatar" :size="36" />
           <span>{{ authorName }}</span>
         </span>
         <span>{{ formatDate(post.createdAt) }} 发布</span>
@@ -26,6 +26,7 @@ import { useRoute } from 'vue-router'
 import { blogApi } from '@/api/blog'
 import { userApi } from '@/api/user'
 import CommentSection from '@/components/CommentSection.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 
 const route = useRoute()
 const post = ref<any>(null)
