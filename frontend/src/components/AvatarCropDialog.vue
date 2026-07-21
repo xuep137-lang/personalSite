@@ -12,8 +12,10 @@
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import Cropper from 'cropperjs'
+import _Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
+
+const Cropper: typeof _Cropper = (_Cropper as any).default || _Cropper
 
 const props = defineProps<{ modelValue: boolean; file: File | null }>()
 const emit = defineEmits<{ (e: 'update:modelValue', v: boolean): void; (e: 'cropped', blob: Blob): void }>()
@@ -25,7 +27,7 @@ watch(visible, v => emit('update:modelValue', v))
 const imgRef = ref<HTMLImageElement>()
 const imageUrl = ref('')
 const uploading = ref(false)
-let cropper: Cropper | null = null
+let cropper: InstanceType<typeof Cropper> | null = null
 
 watch(() => props.file, async (file) => {
   if (!file) return
