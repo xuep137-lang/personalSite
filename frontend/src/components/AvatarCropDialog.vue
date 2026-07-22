@@ -1,7 +1,7 @@
 <template>
   <el-dialog v-model="visible" title="裁剪头像" width="520px" @close="cleanup">
     <div class="crop-wrapper">
-      <canvas ref="canvasRef" class="crop-canvas" @mousedown="onMouseDown" @mousemove="onMouseMove" @mouseup="onMouseUp" />
+      <canvas ref="canvasRef" class="crop-canvas" @mousedown="onMouseDown" />
     </div>
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, onUnmounted } from 'vue'
 
 const props = defineProps<{ modelValue: boolean; file: File | null }>()
 const emit = defineEmits<{ (e: 'update:modelValue', v: boolean): void; (e: 'cropped', blob: Blob): void }>()
@@ -26,8 +26,44 @@ const uploading = ref(false)
 
 let img = new Image()
 let dragging = false
-let startX = 0; let startY = 0
+let dragStartX = 0; let dragStartY = 0
+let dragStartCropX = 0; let dragStartCropY = 0
 let cropX = 50; let cropY = 50; let cropSize = 200
+
+function getCanvasPos(e: MouseEvent) {
+  const rect = canvasRef.value!.getBoundingClientRect()
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+}
+
+function onMouseDown(e: MouseEvent) {
+  const pos = getCanvasPos(e)
+  if (pos.x >= cropX && pos.x <= cropX + cropSize && pos.y >= cropY && pos.y <= cropY + cropSize) {
+    dragging = true
+    dragStartX = pos.x; dragStartY = pos.y
+    dragStartCropX = cropX; dragStartCropY = cropY
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('mouseup', onMouseUp)
+  }
+}
+
+function onMouseMove(e: MouseEvent) {
+  if (!dragging) return
+  const pos = getCanvasPos(e)
+  cropX = Math.max(0, Math.min(dragStartCropX + pos.x - dragStartX, canvasRef.value!.width - cropSize))
+  cropY = Math.max(0, Math.min(dragStartCropY + pos.y - dragStartY, canvasRef.value!.height - cropSize))
+  draw()
+}
+
+function onMouseUp() {
+  dragging = false
+  window.removeEventListener('mousemove', onMouseMove)
+  window.removeEventListener('mouseup', onMouseUp)
+}
+
+onUnmounted(() => {
+  window.removeEventListener('mousemove', onMouseMove)
+  window.removeEventListener('mouseup', onMouseUp)
+})
 
 watch(() => props.file, async (file) => {
   if (!file) return
@@ -46,8 +82,8 @@ function draw() {
   canvas.width = img.width * scale
   canvas.height = img.height * scale
   cropSize = Math.min(200, canvas.width, canvas.height)
-  cropX = (canvas.width - cropSize) / 2
-  cropY = (canvas.height - cropSize) / 2
+  cropX = Math.max(0, Math.min(cropX, canvas.width - cropSize))
+  cropY = Math.max(0, Math.min(cropY, canvas.height - cropSize))
   const ctx = canvas.getContext('2d')!
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
@@ -60,21 +96,6 @@ function draw() {
   ctx.lineWidth = 2
   ctx.strokeRect(cropX, cropY, cropSize, cropSize)
 }
-
-function onMouseDown(e: MouseEvent) {
-  dragging = true
-  startX = e.offsetX; startY = e.offsetY
-}
-
-function onMouseMove(e: MouseEvent) {
-  if (!dragging) return
-  cropX = Math.max(0, Math.min(cropX + e.offsetX - startX, canvasRef.value!.width - cropSize))
-  cropY = Math.max(0, Math.min(cropY + e.offsetY - startY, canvasRef.value!.height - cropSize))
-  startX = e.offsetX; startY = e.offsetY
-  draw()
-}
-
-function onMouseUp() { dragging = false }
 
 function handleCrop() {
   const canvas = canvasRef.value
@@ -92,7 +113,7 @@ function handleCrop() {
 }
 
 function cleanup() {
-  dragging = false
+  onMouseUp()
   if (imageUrl.value) URL.revokeObjectURL(imageUrl.value)
   imageUrl.value = ''
   img = new Image()
