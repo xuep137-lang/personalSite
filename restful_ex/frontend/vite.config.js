@@ -5,13 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   base: "/projects/image-share/",
   server: {
+    host: "0.0.0.0",
     port: 5174,
-    proxy: {
-      "/projects/image-share/api": {
-        target: "http://localhost:8081",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/projects\/image-share\/api/, "/api"),
-      },
-    },
   },
 });
