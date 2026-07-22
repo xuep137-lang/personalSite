@@ -85,7 +85,7 @@ async function handleContinue() {
 }
 
 function goToMainLogin() {
-  window.location.href = "http://localhost:5173/login";
+  window.location.href = "/login?redirect=" + encodeURIComponent("/projects/image-share/");
 }
 </script>
 

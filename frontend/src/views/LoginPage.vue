@@ -19,12 +19,13 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/api/auth'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 const loading = ref(false)
 const form = reactive({ account: '', password: '' })
@@ -39,7 +40,12 @@ async function handleLogin() {
     const { accessToken, userId, username, avatarUrl } = res.data.data
     auth.setAuth(accessToken, userId, username, avatarUrl)
     ElMessage.success('登录成功')
-    router.push('/')
+    const redirect = route.query.redirect as string
+    if (redirect) {
+      window.location.href = redirect
+    } else {
+      router.push('/')
+    }
   } catch (e: any) {
     ElMessage.error(e.response?.data?.message || '登录失败')
   } finally {

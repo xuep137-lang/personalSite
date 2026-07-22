@@ -47,7 +47,12 @@ export function isReviewer() {
   return user?.role === "REVIEWER";
 }
 
-export const ssoLogin = () => api.post("/users/sso-login");
+export const ssoLogin = () => {
+  const mainToken = localStorage.getItem("accessToken") || localStorage.getItem("mainSiteToken");
+  return api.post("/users/sso-login", null, {
+    headers: { Authorization: `Bearer ${mainToken}` }
+  });
+};
 export const loginUser = (payload) => api.post("/users/login", payload);
 export const fetchImages = () => api.get("/images");
 export const fetchImagePage = (params) => api.get("/images/page", { params });
