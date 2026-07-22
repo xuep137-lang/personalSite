@@ -12,9 +12,9 @@
         <a v-if="p.isExternal" :href="p.url" target="_blank" rel="noopener">
           <el-button type="primary" size="small">查看项目</el-button>
         </a>
-        <router-link v-else :to="p.url">
+        <a v-else :href="p.url">
           <el-button type="primary" size="small">查看项目</el-button>
-        </router-link>
+        </a>
       </el-card>
     </div>
   </div>
