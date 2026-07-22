@@ -45,6 +45,20 @@ public class JwtService {
                 .compact();
     }
 
+    public String generateAccessToken(Long userId, String username, String email) {
+        String tokenId = UUID.randomUUID().toString();
+        Date now = new Date();
+        return Jwts.builder()
+                .id(tokenId)
+                .subject(String.valueOf(userId))
+                .claim("username", username)
+                .claim("email", email)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + accessExpiration))
+                .signWith(key)
+                .compact();
+    }
+
     public String generateRefreshToken(Long userId) {
         String tokenId = UUID.randomUUID().toString();
         Date now = new Date();

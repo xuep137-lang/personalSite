@@ -56,7 +56,7 @@ public class AuthService {
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
             throw new RuntimeException("密码错误");
         }
-        String accessToken = jwtService.generateAccessToken(user.getId(), user.getUsername());
+        String accessToken = jwtService.generateAccessToken(user.getId(), user.getUsername(), user.getEmail());
         String refreshToken = jwtService.generateRefreshToken(user.getId());
         return new LoginResponse(accessToken, user.getId(), user.getUsername(), user.getAvatarUrl());
     }
