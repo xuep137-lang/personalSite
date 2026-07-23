@@ -30,7 +30,11 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth) {
     const token = localStorage.getItem("token");
-    if (!token) {
+    const mainToken = localStorage.getItem("accessToken");
+    if (!token || !mainToken) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("currentUser");
+      localStorage.removeItem("mainSiteToken");
       next("/login");
       return;
     }

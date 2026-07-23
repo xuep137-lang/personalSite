@@ -35,10 +35,11 @@ const handleLogout = () => emit("logout");
 
 <template>
   <nav class="primary-nav">
-    <a class="primary-nav-brand" href="/home" @click.prevent="goHome">Pinterest</a>
+    <a class="primary-nav-brand" href="/home" @click.prevent="goHome">图片分享</a>
 
     <div v-if="!isLoginPage" class="primary-nav-links">
       <a class="primary-nav-link" href="/home" @click.prevent="goHome">探索</a>
+      <a class="primary-nav-link" href="/">← 返回主站</a>
     </div>
 
     <div v-if="!isLoginPage" class="primary-nav-search">

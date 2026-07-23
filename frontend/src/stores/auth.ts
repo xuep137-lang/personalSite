@@ -2,8 +2,12 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/auth'
 
+function readUser() {
+  try { return JSON.parse(localStorage.getItem('currentUser') || 'null') } catch { return null }
+}
+
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref<{ id: number; username: string; avatarUrl: string } | null>(null)
+  const user = ref<{ id: number; username: string; avatarUrl: string } | null>(readUser())
   const token = ref(localStorage.getItem('accessToken') || '')
 
   const isLoggedIn = computed(() => !!token.value)
@@ -11,12 +15,15 @@ export const useAuthStore = defineStore('auth', () => {
   function setAuth(t: string, userId: number, username: string, avatarUrl: string) {
     token.value = t
     localStorage.setItem('accessToken', t)
-    user.value = { id: userId, username, avatarUrl }
+    const u = { id: userId, username, avatarUrl }
+    user.value = u
+    localStorage.setItem('currentUser', JSON.stringify(u))
   }
 
   function logout() {
     token.value = ''
     localStorage.removeItem('accessToken')
+    localStorage.removeItem('currentUser')
     user.value = null
   }
 
