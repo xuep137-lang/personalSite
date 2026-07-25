@@ -25,6 +25,8 @@
            @click.prevent="!p.isExternal && goToProject(p.url)">
           <!-- Background image layer -->
           <div class="card-bg" :style="{ backgroundImage: bgImage(p.name) }"></div>
+          <!-- White hover overlay -->
+          <div class="card-hover-overlay"></div>
           <!-- Grain texture overlay -->
           <div class="card-grain"></div>
           <!-- Geometric pattern -->
@@ -126,6 +128,16 @@ onMounted(async () => {
   transform: scale(1.06);
 }
 
+/* ===== HOVER WHITE OVERLAY ===== */
+.card-hover-overlay {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background: rgba(255,255,255,0);
+  transition: background 0.35s ease;
+}
+.project-card:hover .card-hover-overlay {
+  background: rgba(255,255,255,0.8);
+}
+
 /* ===== NOISE / GRAIN ===== */
 .card-grain {
   position: absolute; inset: -50%; z-index: 1; pointer-events: none;
@@ -207,24 +219,32 @@ onMounted(async () => {
   padding: 4px 10px; border-radius: var(--radius-pill);
   background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
   margin-bottom: var(--space-sm); color: rgba(255,255,255,0.9);
+  transition: background 0.35s ease, color 0.35s ease;
 }
 .project-card h4 {
   font-size: var(--text-title-lg); font-weight: var(--weight-display);
   margin-bottom: 4px; letter-spacing: -0.01em; line-height: 1.2;
+  transition: color 0.35s ease;
 }
 .project-desc {
   font-size: 13px; opacity: 0.8; line-height: 1.5; margin-bottom: var(--space-md);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  max-width: 320px;
+  max-width: 320px; transition: opacity 0.35s ease, color 0.35s ease;
 }
 .project-link {
   font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(8px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease, color 0.35s ease;
   display: inline-flex; align-items: center;
 }
 .project-card:hover .project-link {
   opacity: 1; transform: translateY(0);
 }
+
+/* Text darkens on hover (over white overlay) */
+.project-card:hover h4 { color: var(--ink); }
+.project-card:hover .project-desc { color: var(--body); opacity: 1; }
+.project-card:hover .project-link { color: var(--ink); }
+.project-card:hover .card-tag { background: rgba(0,0,0,0.06); color: var(--ink); }
 
 /* ===== THEME ACCENTS ===== */
 .theme-coral .card-glow { background: radial-gradient(ellipse at 0% 100%, rgba(170,45,0,0.25) 0%, transparent 60%); }
