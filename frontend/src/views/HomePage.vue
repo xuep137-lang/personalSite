@@ -43,18 +43,6 @@
       </div>
     </section>
 
-    <!-- Forest + Cream side by side -->
-    <section class="section">
-      <div class="container">
-        <div class="card-forest">
-          <h3>关于本站</h3>
-          <p style="margin-top:var(--space-md);max-width:420px;opacity:0.9;">
-            个人博客，记录技术和想法。欢迎交流。
-          </p>
-        </div>
-      </div>
-    </section>
-
     <section class="section">
       <div class="container">
         <div class="card-cream">

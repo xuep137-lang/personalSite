@@ -148,7 +148,7 @@ textarea.input-text {
 /* === SIGNATURE CARDS === */
 .card-coral {
   background: var(--coral); color: var(--on-dark);
-  border-radius: var(--radius-lg); padding: var(--space-xxl);
+  border-radius: var(--radius-lg); padding: var(--space-xl);
 }
 .card-coral h2, .card-coral h3 { color: var(--on-dark); }
 .card-forest {
