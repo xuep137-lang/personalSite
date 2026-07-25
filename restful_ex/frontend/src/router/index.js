@@ -33,8 +33,8 @@ router.beforeEach((to, from, next) => {
     const mainToken = localStorage.getItem("accessToken");
     if (!token || !mainToken) {
       localStorage.removeItem("token");
-      localStorage.removeItem("currentUser");
-      localStorage.removeItem("mainSiteToken");
+      localStorage.removeItem("imageShareUser");
+      localStorage.removeItem("accessToken");
       next("/login");
       return;
     }

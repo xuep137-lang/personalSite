@@ -19,10 +19,7 @@
     <div class="article-list">
       <BlogCard v-for="post in posts" :key="post.id" :post="post" />
     </div>
-    <div class="pagination">
-      <el-pagination :current-page="page" :page-size="size" :total="total"
-                     layout="prev, pager, next" @current-change="loadPosts" />
-    </div>
+    <Pagination :current="page" :total="total" :page-size="size" @change="loadPosts" style="margin-top:var(--space-xl);justify-content:center;" />
     <input ref="fileInput" type="file" accept="image/*" style="display:none" @change="onFileChange" />
     <AvatarCropDialog v-model="cropVisible" :file="selectedFile" @cropped="handleCropped" />
   </div>
@@ -37,6 +34,7 @@ import { useAuthStore } from '@/stores/auth'
 import BlogCard from '@/components/BlogCard.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import AvatarCropDialog from '@/components/AvatarCropDialog.vue'
+import Pagination from '@/components/Pagination.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -52,8 +50,8 @@ const cropVisible = ref(false)
 
 function triggerUpload() { fileInput.value?.click() }
 function onFileChange(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]; if (!file) return
+  const input = e.target as HTMLInputElement; const file = input.files?.[0]
+  if (!file) return
   selectedFile.value = file; cropVisible.value = true; input.value = ''
 }
 async function handleCropped(blob: Blob) {
@@ -66,14 +64,12 @@ async function handleCropped(blob: Blob) {
   } catch { alert('上传失败') }
 }
 async function loadProfile() {
-  const id = Number(route.params.id)
-  const res = await userApi.profile(id)
+  const res = await userApi.profile(Number(route.params.id))
   profile.value = res.data.data
 }
 async function loadPosts(p: number) {
   page.value = p
-  const id = Number(route.params.id)
-  const res = await blogApi.userPosts(id, p, size)
+  const res = await blogApi.userPosts(Number(route.params.id), p, size)
   posts.value = res.data.data.records
   total.value = res.data.data.total
 }
@@ -92,5 +88,4 @@ onMounted(async () => { await loadProfile(); await loadPosts(1) })
 .bio { color: var(--muted); margin-bottom: 8px; }
 .stats { color: var(--muted); font-size: 13px; }
 .article-list { display: flex; flex-direction: column; gap: var(--space-md); }
-.pagination { display: flex; justify-content: center; margin-top: var(--space-xl); }
 </style>

@@ -19,68 +19,32 @@ onMounted(() => {
 
 async function checkAuth() {
   errorMessage.value = "";
-
-  // 1. Already have a restful_ex token → go directly
-  const localToken = localStorage.getItem("token");
-  if (localToken) {
-    router.push("/home");
-    return;
-  }
-
-  // 2. Check for main site token in URL param or stored separately
-  let mainToken = route.query.token;
-  if (!mainToken) {
-    mainToken = localStorage.getItem("mainSiteToken");
-  }
-
+  const mainToken = localStorage.getItem("accessToken");
   if (mainToken) {
+    // Only verify token is valid, don't generate restful_ex token yet
     try {
-      localStorage.setItem("mainSiteToken", mainToken);
-      const resp = await ssoLogin();
-      localStorage.setItem("token", resp.data.token);
-      localStorage.setItem("currentUser", JSON.stringify(resp.data.user));
+      const payload = JSON.parse(atob(mainToken.split(".")[1]));
+      username.value = payload.username || "用户";
       status.value = "logged-in";
-      username.value = resp.data.user.username;
-    } catch (err) {
-      localStorage.removeItem("mainSiteToken");
+    } catch {
       status.value = "need-login";
-      errorMessage.value = "SSO 登录失败，请尝试手动登录主站";
     }
     return;
   }
 
-  // 3. Read main site token from localStorage (same origin, via Nginx in production)
-  const mainSiteAccessToken = localStorage.getItem("accessToken");
-  if (mainSiteAccessToken) {
-    localStorage.setItem("mainSiteToken", mainSiteAccessToken);
-    try {
-      const resp = await ssoLogin();
-      localStorage.setItem("token", resp.data.token);
-      localStorage.setItem("currentUser", JSON.stringify(resp.data.user));
-      status.value = "logged-in";
-      username.value = resp.data.user.username;
-      return;
-    } catch (err) {
-      localStorage.removeItem("mainSiteToken");
-      status.value = "need-login";
-      errorMessage.value = "SSO 登录失败，请先登录主站";
-    }
-    return;
-  }
-
+  localStorage.removeItem("token");
+  localStorage.removeItem("imageShareUser");
   status.value = "need-login";
 }
 
 async function handleContinue() {
-  const token = localStorage.getItem("mainSiteToken");
-  if (!token) { checkAuth(); return; }
   try {
     const resp = await ssoLogin();
     localStorage.setItem("token", resp.data.token);
-    localStorage.setItem("currentUser", JSON.stringify(resp.data.user));
+    localStorage.setItem("imageShareUser", JSON.stringify(resp.data.user));
     router.push("/home");
   } catch {
-    errorMessage.value = "登录失败";
+    errorMessage.value = "登录失败，请重试";
   }
 }
 

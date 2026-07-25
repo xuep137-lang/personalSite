@@ -20,8 +20,8 @@ api.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       localStorage.removeItem("token");
-      localStorage.removeItem("currentUser");
-      localStorage.removeItem("mainSiteToken");
+      localStorage.removeItem("imageShareUser");
+      localStorage.removeItem("accessToken");
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";
       }
@@ -32,7 +32,7 @@ api.interceptors.response.use(
 
 export function getUser() {
   try {
-    return JSON.parse(localStorage.getItem("currentUser") || "null");
+    return JSON.parse(localStorage.getItem("imageShareUser") || "null");
   } catch {
     return null;
   }
@@ -48,9 +48,8 @@ export function isReviewer() {
 }
 
 export const ssoLogin = () => {
-  const mainToken = localStorage.getItem("accessToken") || localStorage.getItem("mainSiteToken");
   return api.post("/users/sso-login", null, {
-    headers: { Authorization: `Bearer ${mainToken}` }
+    headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
   });
 };
 export const loginUser = (payload) => api.post("/users/login", payload);

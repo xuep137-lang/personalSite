@@ -11,7 +11,7 @@ const currentUser = ref(readUser());
 
 function readUser() {
   try {
-    return JSON.parse(localStorage.getItem("currentUser") || "null");
+    return JSON.parse(localStorage.getItem("imageShareUser") || "null");
   } catch {
     return null;
   }
@@ -28,10 +28,8 @@ const onSearch = (keyword) => {
 };
 
 const onLogout = () => {
-  localStorage.removeItem("currentUser");
+  localStorage.removeItem("imageShareUser");
   localStorage.removeItem("token");
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("mainSiteToken");
   router.push("/login");
 };
 </script>

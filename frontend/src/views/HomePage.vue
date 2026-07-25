@@ -15,53 +15,57 @@
       </div>
     </section>
 
-    <!-- Signature Card: Projects -->
-    <section class="section" style="padding-top:0">
+    <!-- Coral: Projects -->
+    <section class="section">
       <div class="container">
         <div class="card-coral">
-          <h3>往期项目</h3>
-          <p style="margin-top:var(--space-md);max-width:480px;opacity:0.9;">
-            从仿B站视频管理系统到快递平台，每一个项目都是一次完整的全栈实践。
-          </p>
-          <router-link to="/projects" class="btn-secondary-on-dark" style="margin-top:var(--space-lg);display:inline-flex;">
-            查看全部项目
-          </router-link>
+          <div class="sig-card-inner">
+            <div class="sig-card-text">
+              <h3>往期项目</h3>
+              <p>从仿B站视频管理系统到快递平台，每一个项目都是一次完整的全栈实践。</p>
+              <router-link to="/projects" class="btn-secondary-on-dark" style="margin-top:var(--space-lg);display:inline-flex;">
+                查看全部项目
+              </router-link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Latest Articles -->
-    <section class="section" style="padding-top:0">
+    <!-- Articles -->
+    <section class="section">
       <div class="container">
         <h3 style="margin-bottom:var(--space-xl);">最新文章</h3>
         <div class="article-list">
           <BlogCard v-for="post in posts" :key="post.id" :post="post" />
         </div>
-        <div class="pagination">
-          <el-pagination :current-page="page" :page-size="size" :total="total"
-                         layout="prev, pager, next" @current-change="loadPosts" />
-        </div>
+        <Pagination :current="page" :total="total" :page-size="size" @change="loadPosts" style="margin-top:var(--space-xl);justify-content:center;" />
       </div>
     </section>
 
-    <!-- Forest Card: About -->
-    <section class="section" style="padding-top:0">
+    <!-- Forest + Cream side by side -->
+    <section class="section">
       <div class="container">
         <div class="card-forest">
           <h3>关于本站</h3>
-          <p style="margin-top:var(--space-md);max-width:480px;opacity:0.9;">
+          <p style="margin-top:var(--space-md);max-width:420px;opacity:0.9;">
             个人博客，记录技术和想法。欢迎交流。
           </p>
         </div>
       </div>
     </section>
 
-    <!-- Cream: Friend Links -->
-    <section class="section" style="padding-top:0">
+    <section class="section">
       <div class="container">
         <div class="card-cream">
-          <h3>友情链接</h3>
-          <a href="https://www.408os.cn/guide/" target="_blank" rel="noopener" class="btn-text" style="margin-top:var(--space-md);display:inline-block;">408真题系统 →</a>
+          <div class="sig-card-inner">
+            <div class="sig-card-text">
+              <h3>友情链接</h3>
+              <a href="https://www.408os.cn/guide/" target="_blank" rel="noopener" class="btn-text" style="margin-top:var(--space-sm);display:inline-block;font-size:var(--text-label);">
+                408真题系统 →
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -73,6 +77,7 @@ import { ref, onMounted } from 'vue'
 import { blogApi } from '@/api/blog'
 import { useAuthStore } from '@/stores/auth'
 import BlogCard from '@/components/BlogCard.vue'
+import Pagination from '@/components/Pagination.vue'
 
 const auth = useAuthStore()
 const posts = ref<any[]>([])
@@ -94,9 +99,13 @@ onMounted(() => loadPosts(1))
 .home { }
 .hero-band { padding: var(--space-section) 0; }
 .hero-band h1 { font-size: var(--text-display-lg); font-weight: var(--weight-display); line-height: var(--lh-display); }
+.sig-card-inner { display: flex; gap: var(--space-xxl); align-items: center; }
+.sig-card-text { flex: 1; }
+.sig-card-text p { margin-top: var(--space-md); max-width: 480px; opacity: 0.9; }
 .article-list { display: flex; flex-direction: column; gap: var(--space-md); }
-.pagination { display: flex; justify-content: center; margin-top: var(--space-xl); }
+
 @media (max-width: 768px) {
   .hero-band h1 { font-size: 28px; }
+  .sig-card-inner { flex-direction: column; gap: var(--space-lg); }
 }
 </style>
