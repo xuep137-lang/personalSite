@@ -11,10 +11,7 @@ import TopBar from '@/components/TopBar.vue'
 
 <style>
 .main-content {
-  margin-top: 60px;
-  min-height: calc(100vh - 60px);
-  padding: 24px;
-  max-width: 1200px;
-  margin-inline: auto;
+  margin-top: 64px;
+  min-height: calc(100vh - 64px);
 }
 </style>

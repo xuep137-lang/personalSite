@@ -1,63 +1,51 @@
 <template>
   <div class="auth-page">
-    <el-card class="auth-card">
+    <div class="auth-card card">
       <h2>登录</h2>
-      <el-form :model="form" label-position="top">
-        <el-form-item label="邮箱或用户名">
-          <el-input v-model="form.account" placeholder="请输入邮箱或用户名" />
-        </el-form-item>
-        <el-form-item label="密码">
-          <el-input v-model="form.password" type="password" placeholder="请输入密码"
-                    @keyup.enter="handleLogin" />
-        </el-form-item>
-        <el-button type="primary" :loading="loading" block @click="handleLogin">登录</el-button>
-      </el-form>
+      <div class="auth-form">
+        <input v-model="form.account" class="input-text" placeholder="邮箱或用户名" />
+        <input v-model="form.password" class="input-text" type="password" placeholder="密码" @keyup.enter="handleLogin" />
+        <button class="btn-primary" style="width:100%;" :disabled="loading" @click="handleLogin">
+          {{ loading ? '登录中...' : '登录' }}
+        </button>
+      </div>
       <p class="switch-link">还没有账号？<router-link to="/register">立即注册</router-link></p>
-    </el-card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/api/auth'
-import { ElMessage } from 'element-plus'
 
 const router = useRouter()
-const route = useRoute()
 const auth = useAuthStore()
 const loading = ref(false)
 const form = reactive({ account: '', password: '' })
 
 async function handleLogin() {
-  if (!form.account || !form.password) {
-    ElMessage.warning('请填写完整信息'); return
-  }
+  if (!form.account || !form.password) return
   loading.value = true
   try {
     const res = await authApi.login(form)
     const { accessToken, userId, username, avatarUrl } = res.data.data
     auth.setAuth(accessToken, userId, username, avatarUrl)
-    ElMessage.success('登录成功')
-    const redirect = route.query.redirect as string
-    if (redirect) {
-      window.location.href = redirect
-    } else {
-      router.push('/')
-    }
+    const redirect = new URLSearchParams(window.location.search).get('redirect')
+    if (redirect) window.location.href = redirect
+    else router.push('/')
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.message || '登录失败')
-  } finally {
-    loading.value = false
-  }
+    alert(e.response?.data?.message || '登录失败')
+  } finally { loading.value = false }
 }
 </script>
 
 <style scoped>
-.auth-page { display: flex; justify-content: center; align-items: center; min-height: 80vh; }
-.auth-card { width: 400px; }
-.auth-card h2 { text-align: center; margin-bottom: 24px; }
-.switch-link { text-align: center; margin-top: 16px; color: #999; font-size: 13px; }
-.switch-link a { color: #3b82f6; }
+.auth-page { display: flex; justify-content: center; align-items: center; min-height: 70vh; padding: var(--space-xl); }
+.auth-card { width: 400px; padding: var(--space-xxl); }
+.auth-card h2 { text-align: center; margin-bottom: var(--space-xl); }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-md); }
+.switch-link { text-align: center; margin-top: var(--space-lg); font-size: var(--text-body); color: var(--muted); }
+.switch-link a { color: var(--link); }
 </style>
