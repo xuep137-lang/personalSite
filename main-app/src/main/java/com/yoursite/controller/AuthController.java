@@ -64,7 +64,17 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ApiResponse<LoginResponse> refresh(@AuthenticationPrincipal Long userId) {
+    public ApiResponse<LoginResponse> refresh(@RequestHeader("Authorization") String authHeader) {
+        Long userId;
+        try {
+            String token = authHeader.substring(7);
+            Claims claims = jwtService.parseToken(token);
+            userId = Long.valueOf(claims.getSubject());
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            userId = Long.valueOf(e.getClaims().getSubject());
+        } catch (Exception e) {
+            return ApiResponse.error(401, "token invalid");
+        }
         String accessToken = authService.refreshAccessToken(userId);
         return ApiResponse.success(new LoginResponse(
                 accessToken, userId, null, null));
