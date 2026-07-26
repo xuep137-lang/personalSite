@@ -29,6 +29,7 @@
             <span class="stat-label">加入</span>
           </div>
         </div>
+        <button v-if="!isOwnProfile" class="btn-secondary-on-dark" style="margin-top:var(--space-lg);height:36px;padding:0 20px;font-size:14px;" @click="goToChat">发送私信</button>
       </div>
     </div>
 
@@ -95,7 +96,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { userApi } from '@/api/user'
 import { blogApi } from '@/api/blog'
 import { useAuthStore } from '@/stores/auth'
@@ -117,6 +118,11 @@ const isOwnProfile = computed(() => profile.value && auth.user && profile.value.
 const fileInput = ref<HTMLInputElement>()
 const selectedFile = ref<File | null>(null)
 const cropVisible = ref(false)
+const router = useRouter()
+function goToChat() {
+  if (!profile.value) return
+  router.push(`/messages?to=${encodeURIComponent(profile.value.username)}&uid=${profile.value.id}`)
+}
 
 function triggerUpload() { fileInput.value?.click() }
 function onFileChange(e: Event) {
