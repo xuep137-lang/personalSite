@@ -1,13 +1,18 @@
 <template>
-  <el-dialog v-model="visible" title="裁剪头像" width="520px" @close="cleanup">
-    <div class="crop-wrapper">
-      <canvas ref="canvasRef" class="crop-canvas" @mousedown="onMouseDown" />
+  <Teleport to="body">
+    <div v-if="visible" class="crop-overlay" @click.self="visible = false">
+      <div class="crop-modal">
+        <h3 class="crop-title">裁剪头像</h3>
+        <div class="crop-wrapper">
+          <canvas ref="canvasRef" class="crop-canvas" @mousedown="onMouseDown" />
+        </div>
+        <div class="crop-footer">
+          <button class="btn-secondary" style="height:36px;padding:0 20px;font-size:14px;" @click="visible = false">取消</button>
+          <button class="btn-primary" style="height:36px;padding:0 20px;font-size:14px;" :disabled="uploading" @click="handleCrop">{{ uploading ? '处理中...' : '确认' }}</button>
+        </div>
+      </div>
     </div>
-    <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="uploading" @click="handleCrop">确认</el-button>
-    </template>
-  </el-dialog>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -121,6 +126,18 @@ function cleanup() {
 </script>
 
 <style scoped>
+.crop-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.5); display: flex;
+  align-items: center; justify-content: center;
+}
+.crop-modal {
+  background: var(--canvas); border-radius: var(--radius-lg);
+  padding: var(--space-xl); width: 520px; max-width: 90vw;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.crop-title { font-size: var(--text-title-sm); margin-bottom: var(--space-lg); color: var(--ink); }
 .crop-wrapper { text-align: center; }
 .crop-canvas { max-width: 100%; cursor: move; border-radius: 4px; }
+.crop-footer { display: flex; gap: var(--space-sm); justify-content: flex-end; margin-top: var(--space-lg); }
 </style>
