@@ -1,13 +1,13 @@
 <template>
   <Teleport to="body">
-    <div v-if="visible" class="crop-overlay" @click.self="visible = false">
+    <div v-if="visible" class="crop-overlay" @click.self="close">
       <div class="crop-modal">
         <h3 class="crop-title">裁剪头像</h3>
         <div class="crop-wrapper">
           <canvas ref="canvasRef" class="crop-canvas" @mousedown="onMouseDown" />
         </div>
         <div class="crop-footer">
-          <button class="btn-secondary" style="height:36px;padding:0 20px;font-size:14px;" @click="visible = false">取消</button>
+          <button class="btn-secondary" style="height:36px;padding:0 20px;font-size:14px;" @click="close">取消</button>
           <button class="btn-primary" style="height:36px;padding:0 20px;font-size:14px;" :disabled="uploading" @click="handleCrop">{{ uploading ? '处理中...' : '确认' }}</button>
         </div>
       </div>
@@ -102,6 +102,14 @@ function draw() {
   ctx.strokeRect(cropX, cropY, cropSize, cropSize)
 }
 
+function close() {
+  onMouseUp()
+  if (imageUrl.value) URL.revokeObjectURL(imageUrl.value)
+  imageUrl.value = ''
+  img = new Image()
+  visible.value = false
+}
+
 function handleCrop() {
   const canvas = canvasRef.value
   if (!canvas || !img.width) return
@@ -117,12 +125,6 @@ function handleCrop() {
   }, 'image/jpeg', 0.9)
 }
 
-function cleanup() {
-  onMouseUp()
-  if (imageUrl.value) URL.revokeObjectURL(imageUrl.value)
-  imageUrl.value = ''
-  img = new Image()
-}
 </script>
 
 <style scoped>
