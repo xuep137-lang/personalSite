@@ -8,7 +8,11 @@
       </div>
       <div class="topbar-actions">
         <template v-if="auth.isLoggedIn">
-          <router-link to="/editor" class="btn-primary" style="height:36px;padding:0 16px;font-size:14px;">写博客</router-link>
+          <router-link to="/messages" class="msg-entry" v-if="auth.isLoggedIn" title="私信">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 9h8M6 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <span v-if="msgStore.unreadTotal > 0" class="msg-badge">{{ msgStore.unreadTotal > 99 ? '99+' : msgStore.unreadTotal }}</span>
+</router-link>
+<router-link to="/editor" class="btn-primary" style="height:36px;padding:0 16px;font-size:14px;">写博客</router-link>
           <div class="user-menu-wrapper" ref="menuRef">
             <button class="user-trigger" @click="menuOpen = !menuOpen">
               <UserAvatar :username="auth.user?.username || ''" :src="auth.user?.avatarUrl" :size="32" />
@@ -34,10 +38,12 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useMessageStore } from '@/stores/messages'
 import { authApi } from '@/api/auth'
 import UserAvatar from '@/components/UserAvatar.vue'
 
 const auth = useAuthStore()
+const msgStore = useMessageStore()
 const router = useRouter()
 const menuOpen = ref(false)
 const menuRef = ref<HTMLElement>()
@@ -45,8 +51,17 @@ const menuRef = ref<HTMLElement>()
 function handleClickOutside(e: MouseEvent) {
   if (menuRef.value && !menuRef.value.contains(e.target as Node)) menuOpen.value = false
 }
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+let unreadTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+  if (auth.isLoggedIn) {
+    unreadTimer = setInterval(() => msgStore.loadConversations(), 15000)
+  }
+})
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  if (unreadTimer) clearInterval(unreadTimer)
+})
 
 function goProfile() {
   menuOpen.value = false
@@ -100,6 +115,9 @@ async function handleLogout() {
   cursor: pointer; border-radius: var(--radius-sm); text-decoration: none;
 }
 .dropdown-item:hover { background: var(--surface-soft); }
+.msg-entry { position: relative; margin-right: var(--space-md); color: var(--body); display: flex; align-items: center; }
+.msg-entry:hover { color: var(--ink); }
+.msg-badge { position: absolute; top: -6px; right: -10px; background: var(--coral); color: #fff; font-size: 10px; font-weight: 600; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 @media (max-width: 768px) {
   .topbar-links { display: none; }
   .user-name { display: none; }

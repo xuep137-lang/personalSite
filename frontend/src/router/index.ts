@@ -11,6 +11,8 @@ const router = createRouter({
     { path: '/login', name: 'login', component: () => import('@/views/LoginPage.vue') },
     { path: '/register', name: 'register', component: () => import('@/views/RegisterPage.vue') },
     { path: '/projects', name: 'projects', component: () => import('@/views/ProjectsPage.vue') },
+    { path: '/messages', name: 'messages', component: () => import('@/views/MessagesPage.vue'), meta: { requiresAuth: true } },
+    { path: '/messages/:conversationId', name: 'messages-conv', component: () => import('@/views/MessagesPage.vue'), meta: { requiresAuth: true } },
   ],
 })
 
