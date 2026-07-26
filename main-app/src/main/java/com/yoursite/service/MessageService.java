@@ -1,6 +1,7 @@
 package com.yoursite.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yoursite.dto.ConversationVO;
@@ -108,11 +109,12 @@ public class MessageService {
     }
 
     public void markRead(Long conversationId, Long userId) {
-        msgMapper.update(null, new LambdaQueryWrapper<PrivateMessage>()
-                .eq(PrivateMessage::getConversationId, conversationId)
+        LambdaUpdateWrapper<PrivateMessage> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(PrivateMessage::getConversationId, conversationId)
                 .eq(PrivateMessage::getToUserId, userId)
                 .eq(PrivateMessage::getIsRead, 0)
-                .set(PrivateMessage::getIsRead, 1));
+                .set(PrivateMessage::getIsRead, 1);
+        msgMapper.update(null, updateWrapper);
         redis.opsForHash().put("unread:" + userId, conversationId.toString(), "0");
     }
 
