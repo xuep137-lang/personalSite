@@ -178,13 +178,13 @@ onMounted(async () => { await loadProfile(); await loadPosts(1) })
   display: flex; flex-direction: column; align-items: center; text-align: center;
   position: relative; z-index: 1;
 }
-.avatar-section { margin-bottom: var(--space-lg); }
-.avatar-wrapper { position: relative; cursor: default; border-radius: var(--radius-full); display: inline-flex; }
+.avatar-section { margin-bottom: var(--space-lg); cursor: pointer; }
+.avatar-wrapper { position: relative; border-radius: var(--radius-full); display: inline-flex; }
 .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
 .avatar-overlay {
   position: absolute; inset: 0; border-radius: var(--radius-full);
   background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center;
-  opacity: 0; transition: opacity 0.2s; cursor: pointer; color: #fff;
+  opacity: 0; transition: opacity 0.2s; color: #fff; pointer-events: none;
 }
 .cover-inner h1 { color: #fff; font-size: 28px; font-weight: var(--weight-display); margin-bottom: 8px; }
 .bio-line { color: rgba(255,255,255,0.65); font-size: var(--text-body); max-width: 400px; line-height: 1.5; margin-bottom: var(--space-xl); }

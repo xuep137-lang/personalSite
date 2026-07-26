@@ -138,7 +138,7 @@ onMounted(load)
 }
 .detail-main { grid-column: 1; grid-row: 1; min-width: 0; }
 .detail-side { grid-column: 2; grid-row: 1; }
-.detail-comments { grid-column: 1 / -1; grid-row: 2; }
+.detail-comments { grid-column: 1; grid-row: 2; }
 
 .post-header { margin-bottom: var(--space-xxl); }
 .post-header h1 { font-size: var(--text-display-md); margin-bottom: var(--space-lg); }
