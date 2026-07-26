@@ -92,23 +92,25 @@ async function load() {
 }
 
 function buildToc() {
-  if (!contentRef.value) return
-  const headings = contentRef.value.querySelectorAll('h1, h2, h3, h4')
-  const items: { id: string; text: string; level: number }[] = []
-  headings.forEach((h, i) => {
-    const id = `heading-${i}`
-    h.id = id
-    items.push({ id, text: h.textContent || '', level: parseInt(h.tagName[1]) })
-  })
-  tocItems.value = items
+  // v-html needs extra time to render into DOM
+  setTimeout(() => {
+    if (!contentRef.value) return
+    const headings = contentRef.value.querySelectorAll('h1, h2, h3, h4')
+    const items: { id: string; text: string; level: number }[] = []
+    headings.forEach((h, i) => {
+      const id = `heading-${i}`
+      h.id = id
+      items.push({ id, text: h.textContent || '', level: parseInt(h.tagName[1]) })
+    })
+    tocItems.value = items
 
-  // IntersectionObserver for active TOC
-  const observer = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (e.isIntersecting) { activeToc.value = e.target.id; break }
-    }
-  }, { rootMargin: '-80px 0px -60% 0px' })
-  headings.forEach(h => observer.observe(h))
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { activeToc.value = e.target.id; break }
+      }
+    }, { rootMargin: '-80px 0px -60% 0px' })
+    headings.forEach(h => observer.observe(h))
+  }, 100)
 }
 
 function scrollTo(id: string) {

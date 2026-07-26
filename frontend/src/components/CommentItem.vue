@@ -28,10 +28,6 @@
       </div>
     </div>
 
-    <div v-if="hasReplies && collapsed" class="collapsed-hint" @click="collapsed = false">
-      展开 {{ comment.replies.length }} 条回复
-    </div>
-
     <template v-if="hasReplies && !collapsed">
       <CommentItem v-for="reply in comment.replies" :key="reply.id" :comment="reply" :depth="depth + 1"
                    :currentUserId="currentUserId" @delete="$emit('delete', $event)" @replied="$emit('replied')" />
