@@ -33,7 +33,8 @@ public class CommentService {
                         .orderByAsc(Comment::getCreatedAt));
 
         Set<Long> userIds = all.stream().map(Comment::getUserId).collect(Collectors.toSet());
-        Map<Long, User> userMap = userMapper.selectBatchIds(userIds).stream()
+        Map<Long, User> userMap = userIds.isEmpty() ? new HashMap<>()
+                : userMapper.selectBatchIds(userIds).stream()
                 .collect(Collectors.toMap(User::getId, u -> u));
 
         Map<Long, CommentVO> voMap = new LinkedHashMap<>();
