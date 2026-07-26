@@ -110,7 +110,7 @@ function buildToc() {
       }
     }, { rootMargin: '-80px 0px -60% 0px' })
     headings.forEach(h => observer.observe(h))
-  }, 100)
+  }, 300)
 }
 
 function scrollTo(id: string) {
@@ -134,12 +134,11 @@ onMounted(load)
 .detail-layout {
   max-width: 1120px; margin: 0 auto; padding: var(--space-section) 0;
   display: grid; grid-template-columns: 1fr 280px;
-  grid-template-rows: auto auto;
   gap: var(--space-xl);
 }
-.detail-main { grid-column: 1; grid-row: 1 / 3; min-width: 0; }
+.detail-main { grid-column: 1; grid-row: 1; min-width: 0; }
 .detail-side { grid-column: 2; grid-row: 1; }
-.detail-comments { grid-column: 1; grid-row: 2; }
+.detail-comments { grid-column: 1 / -1; grid-row: 2; }
 
 .post-header { margin-bottom: var(--space-xxl); }
 .post-header h1 { font-size: var(--text-display-md); margin-bottom: var(--space-lg); }
