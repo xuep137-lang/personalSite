@@ -23,8 +23,10 @@ let quill: any = null
 const editId = route.params.id as string | undefined
 
 onMounted(async () => {
-  const Quill = (await import('quill')).default as any
-  quill = new Quill(editorRef.value!, {
+  const QModule = await import('quill')
+  const Quill = (QModule.default || QModule) as any
+  if (!editorRef.value) return
+  quill = new Quill(editorRef.value, {
     theme: 'snow',
     modules: {
       toolbar: [
@@ -35,20 +37,23 @@ onMounted(async () => {
     },
     placeholder: '开始写作...',
   })
-  (quill.getModule('toolbar') as any).addHandler('image', () => {
-    const input = document.createElement('input')
-    input.type = 'file'; input.accept = 'image/*'
-    input.onchange = async () => {
-      const file = input.files?.[0]; if (!file) return
-      try {
-        const res = await blogApi.uploadImage(file)
-        const url = res.data.data.url
-        const range = quill!.getSelection()
-        quill!.insertEmbed(range?.index || 0, 'image', url)
-      } catch { alert('图片上传失败') }
-    }
-    input.click()
-  })
+  const toolbar = quill.getModule('toolbar') as any
+  if (toolbar) {
+    toolbar.addHandler('image', () => {
+      const input = document.createElement('input')
+      input.type = 'file'; input.accept = 'image/*'
+      input.onchange = async () => {
+        const file = input.files?.[0]; if (!file) return
+        try {
+          const res = await blogApi.uploadImage(file)
+          const url = res.data.data.url
+          const range = quill!.getSelection()
+          quill!.insertEmbed(range?.index || 0, 'image', url)
+        } catch { alert('图片上传失败') }
+      }
+      input.click()
+    })
+  }
   if (editId) {
     const res = await blogApi.detail(Number(editId))
     const post = res.data.data
