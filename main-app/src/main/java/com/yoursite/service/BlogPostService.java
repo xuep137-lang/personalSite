@@ -57,7 +57,10 @@ public class BlogPostService {
 
     public IPage<BlogPostListResponse> listPosts(int page, int size) {
         Page<BlogPost> pageReq = new Page<>(page, size);
-        IPage<BlogPost> result = blogPostMapper.findPublished(pageReq);
+        IPage<BlogPost> result = blogPostMapper.selectPage(pageReq,
+                new LambdaQueryWrapper<BlogPost>()
+                        .eq(BlogPost::getStatus, 1)
+                        .orderByDesc(BlogPost::getCreatedAt));
         return result.convert(this::toListResponse);
     }
 
