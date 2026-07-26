@@ -15,7 +15,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
-    if (error.response?.status === 401) {
+    if ((error.response?.status === 401 || error.response?.status === 403)) {
       const authStore = useAuthStore()
       const refreshed = await authStore.tryRefresh()
       if (refreshed) {
