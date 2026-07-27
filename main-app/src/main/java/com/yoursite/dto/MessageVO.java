@@ -1,5 +1,6 @@
 package com.yoursite.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -14,5 +15,6 @@ public class MessageVO {
     private String content;
     private int isRead;
     private LocalDateTime createdAt;
+    @JsonProperty("isMine")
     private boolean isMine;
 }

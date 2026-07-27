@@ -94,6 +94,8 @@ public class MessageService {
         msg.setConversationId(conv.getId()); msg.setFromUserId(fromUserId);
         msg.setToUserId(req.getToUserId()); msg.setContent(content);
         msgMapper.insert(msg);
+        // Reload to get auto-generated fields (id, created_at)
+        msg = msgMapper.selectById(msg.getId());
         conv.setLastMessage(content.length() > 100 ? content.substring(0, 100) : content);
         conv.setLastMessageAt(msg.getCreatedAt());
         convMapper.updateById(conv);
