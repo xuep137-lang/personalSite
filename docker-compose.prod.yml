@@ -1,0 +1,87 @@
+version: '3.8'
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx-prod.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend/dist:/usr/share/nginx/html/main-site:ro
+      - ./restful_ex/frontend/dist:/usr/share/nginx/html/image-share:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    mem_limit: 64M
+    restart: unless-stopped
+    networks:
+      - prod-network
+
+  main-app:
+    build: ./main-app
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - JAVA_TOOL_OPTIONS=-Xmx256m -Xms128m
+    mem_limit: 384M
+    restart: unless-stopped
+    networks:
+      - prod-network
+
+  image-share:
+    build:
+      context: ./restful_ex/backend
+      dockerfile: Dockerfile
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - JAVA_TOOL_OPTIONS=-Xmx256m -Xms128m
+    mem_limit: 384M
+    volumes:
+      - ./restful_ex/backend/uploads:/app/uploads
+    restart: unless-stopped
+    networks:
+      - prod-network
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: personal_site
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./main-app/src/main/resources/db/migration.sql:/docker-entrypoint-initdb.d/01_main.sql
+      - ./restful_ex/backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/02_image_share.sql
+    mem_limit: 512M
+    restart: unless-stopped
+    networks:
+      - prod-network
+    command: --default-time-zone=+08:00 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  redis:
+    image: redis:7-alpine
+    mem_limit: 128M
+    restart: unless-stopped
+    networks:
+      - prod-network
+
+  minio:
+    image: minio/minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-minioadmin123}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    mem_limit: 256M
+    restart: unless-stopped
+    networks:
+      - prod-network
+
+volumes:
+  mysql-data:
+  minio-data:
+
+networks:
+  prod-network:
+    driver: bridge

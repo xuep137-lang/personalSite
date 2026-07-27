@@ -39,6 +39,14 @@ router.beforeEach((to, from, next) => {
       return;
     }
   }
+  if(to.path === '/login'){
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("imageShareUser");
+    if(token||user){
+      next("/home");
+      return;
+    }
+  }
   next();
 });
 

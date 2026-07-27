@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { ssoLogin, getUser } from "../services/api";
 import { useAnimations } from "../composables/useAnimations";
+import { getCookie } from "../utils/cookie";
 
 const router = useRouter();
 const route = useRoute();
@@ -19,7 +20,7 @@ onMounted(() => {
 
 async function checkAuth() {
   errorMessage.value = "";
-  const mainToken = localStorage.getItem("accessToken");
+  const mainToken = localStorage.getItem("accessToken") || getCookie("accessToken");
   if (mainToken) {
     // Only verify token is valid, don't generate restful_ex token yet
     try {

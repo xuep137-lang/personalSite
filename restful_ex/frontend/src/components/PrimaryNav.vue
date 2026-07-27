@@ -26,6 +26,11 @@ const doSearch = () => {
 };
 
 const goHome = () => router.push("/home");
+const goBackToMain = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("imageShareUser");
+  window.location.href = "/";
+};
 const goLogin = () => router.push("/login");
 const goFavorites = () => router.push("/favorites");
 const goProfile = () => router.push("/profile");
@@ -39,7 +44,7 @@ const handleLogout = () => emit("logout");
 
     <div v-if="!isLoginPage" class="primary-nav-links">
       <a class="primary-nav-link" href="/home" @click.prevent="goHome">探索</a>
-      <a class="primary-nav-link" href="/">← 返回主站</a>
+      <a class="primary-nav-link" href="/" @click.prevent="goBackToMain">← 返回主站</a>
     </div>
 
     <div v-if="!isLoginPage" class="primary-nav-search">
