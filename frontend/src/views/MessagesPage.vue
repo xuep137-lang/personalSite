@@ -113,12 +113,18 @@ watch(() => store.currentMessages.length, () => {
 
 function formatTime(d: string | null) {
   if (!d) return ''
-  return new Date(d).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  const date = new Date(d)
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const h = String(date.getHours()).padStart(2, '0')
+  const min = String(date.getMinutes()).padStart(2, '0')
+  return `${y}/${m}/${day} ${h}:${min}`
 }
 </script>
 
 <style scoped>
-.messages-page { display: flex; height: calc(100vh - 64px - 48px); max-width: 1000px; margin: 0 auto; }
+.messages-page { display: flex; height: calc(100vh - 64px - 48px); }
 .msg-sidebar { width: 280px; border-right: 1px solid var(--hairline); display: flex; flex-direction: column; background: var(--canvas); }
 .msg-sidebar h3 { padding: var(--space-lg); border-bottom: 1px solid var(--hairline); font-size: var(--text-title-sm); }
 .conv-list { flex: 1; overflow-y: auto; }

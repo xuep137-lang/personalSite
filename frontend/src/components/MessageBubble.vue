@@ -13,7 +13,15 @@
 <script setup lang="ts">
 import UserAvatar from '@/components/UserAvatar.vue'
 defineProps<{ msg: any }>()
-function formatTime(d: string) { return new Date(d).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) }
+function formatTime(d: string) {
+  const date = new Date(d)
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const h = String(date.getHours()).padStart(2, '0')
+  const min = String(date.getMinutes()).padStart(2, '0')
+  return `${y}/${m}/${day} ${h}:${min}`
+}
 </script>
 
 <style scoped>
@@ -24,7 +32,7 @@ function formatTime(d: string) { return new Date(d).toLocaleTimeString('zh-CN', 
 .bubble-content-other { text-align: left; }
 .bubble-name { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
 .bubble-text { display: inline-block; padding: 10px 14px; border-radius: var(--radius-md); font-size: var(--text-body); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-.bubble-content-mine .bubble-text { background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+.bubble-content-mine .bubble-text { background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
 .bubble-content-other .bubble-text { background: var(--surface-soft); color: var(--body); border: 1px solid var(--hairline); border-bottom-left-radius: 4px; }
 .bubble-time { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
 </style>
