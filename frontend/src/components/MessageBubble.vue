@@ -1,12 +1,11 @@
 <template>
   <div :class="['bubble', msg.isMine ? 'bubble-mine' : 'bubble-other']">
-    <UserAvatar v-if="!msg.isMine" :username="msg.fromUsername" :src="msg.fromAvatarUrl" :size="28" />
+    <UserAvatar :username="msg.fromUsername" :src="msg.fromAvatarUrl" :size="28" />
     <div :class="['bubble-content', msg.isMine ? 'bubble-content-mine' : 'bubble-content-other']">
-      <span v-if="!msg.isMine" class="bubble-name">{{ msg.fromUsername }}</span>
+      <span class="bubble-name">{{ msg.fromUsername }}</span>
       <p class="bubble-text">{{ msg.content }}</p>
       <span class="bubble-time">{{ formatTime(msg.createdAt) }}</span>
     </div>
-    <UserAvatar v-if="msg.isMine" :username="msg.fromUsername" :src="msg.fromAvatarUrl" :size="28" />
   </div>
 </template>
 
