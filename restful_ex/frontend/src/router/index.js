@@ -27,23 +27,22 @@ const router = createRouter({
   }
 });
 
+function getMainToken() {
+  return localStorage.getItem("accessToken")
+    || document.cookie.split("; ").find(r => r.startsWith("main_token="))?.split("=")[1]
+    || null
+}
+
 router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth) {
     const token = localStorage.getItem("token");
-    const mainToken = localStorage.getItem("accessToken");
+    const mainToken = getMainToken();
     if (!token || !mainToken) {
       localStorage.removeItem("token");
       localStorage.removeItem("imageShareUser");
-      localStorage.removeItem("accessToken");
+      document.cookie = "main_token=; path=/; max-age=0";
+      document.cookie = "main_token=; domain=.fuvanin.me; path=/; max-age=0";
       next("/login");
-      return;
-    }
-  }
-  if(to.path === '/login'){
-    const token = localStorage.getItem("token");
-    const user = localStorage.getItem("imageShareUser");
-    if(token||user){
-      next("/home");
       return;
     }
   }

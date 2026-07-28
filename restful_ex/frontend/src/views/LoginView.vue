@@ -3,7 +3,6 @@ import { onMounted, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { ssoLogin, getUser } from "../services/api";
 import { useAnimations } from "../composables/useAnimations";
-import { getCookie } from "../utils/cookie";
 
 const router = useRouter();
 const route = useRoute();
@@ -11,6 +10,12 @@ const { heroEntrance, fadeUp } = useAnimations();
 const status = ref("loading"); // loading | logged-in | need-login
 const username = ref("");
 const errorMessage = ref("");
+
+function getMainToken() {
+  return localStorage.getItem("accessToken")
+    || document.cookie.split("; ").find(r => r.startsWith("main_token="))?.split("=")[1]
+    || ""
+}
 
 onMounted(() => {
   heroEntrance(".hero-section");
@@ -20,7 +25,7 @@ onMounted(() => {
 
 async function checkAuth() {
   errorMessage.value = "";
-  const mainToken = localStorage.getItem("accessToken") || getCookie("accessToken");
+  const mainToken = getMainToken();
   if (mainToken) {
     // Only verify token is valid, don't generate restful_ex token yet
     try {
@@ -50,7 +55,8 @@ async function handleContinue() {
 }
 
 function goToMainLogin() {
-  window.location.href = "/login?redirect=" + encodeURIComponent("/projects/image-share/");
+  const mainSite = window.location.hostname.endsWith("fuvanin.me") ? "https://fuvanin.me" : ""
+  window.location.href = mainSite + "/login?redirect=" + encodeURIComponent(window.location.href);
 }
 </script>
 

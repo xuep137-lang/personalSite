@@ -47,9 +47,15 @@ export function isReviewer() {
   return user?.role === "REVIEWER";
 }
 
+function getMainToken() {
+  return localStorage.getItem("accessToken")
+    || document.cookie.split("; ").find(r => r.startsWith("main_token="))?.split("=")[1]
+    || ""
+}
+
 export const ssoLogin = () => {
   return api.post("/users/sso-login", null, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
+    headers: { Authorization: `Bearer ${getMainToken()}` }
   });
 };
 export const loginUser = (payload) => api.post("/users/login", payload);
