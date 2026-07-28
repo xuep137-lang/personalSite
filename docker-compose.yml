@@ -30,6 +30,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root123
       MYSQL_DATABASE: personal_site
+      TZ: Asia/Shanghai
     volumes:
       - mysql-data:/var/lib/mysql
       - ./main-app/src/main/resources/db/migration.sql:/docker-entrypoint-initdb.d/init.sql

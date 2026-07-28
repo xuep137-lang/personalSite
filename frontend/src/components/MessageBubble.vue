@@ -1,6 +1,6 @@
 <template>
   <div :class="['bubble', msg.isMine ? 'bubble-mine' : 'bubble-other']">
-    <UserAvatar :username="msg.fromUsername" :src="msg.fromAvatarUrl" :size="28" />
+    <UserAvatar :username="msg.fromUsername" :src="msg.fromAvatarUrl" :size="28" class="bubble-avatar" />
     <div :class="['bubble-content', msg.isMine ? 'bubble-content-mine' : 'bubble-content-other']">
       <span class="bubble-name">{{ msg.fromUsername }}</span>
       <p class="bubble-text">{{ msg.content }}</p>
@@ -30,6 +30,8 @@ function formatTime(d: string) {
 .bubble-content-mine { text-align: right; }
 .bubble-content-other { text-align: left; }
 .bubble-name { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
+.bubble-content-mine .bubble-name { text-align: right; }
+.bubble-content-other .bubble-name { text-align: left; }
 .bubble-text { display: inline-block; padding: 10px 14px; border-radius: var(--radius-md); font-size: var(--text-body); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 .bubble-content-mine .bubble-text { background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
 .bubble-content-other .bubble-text { background: var(--surface-soft); color: var(--body); border: 1px solid var(--hairline); border-bottom-left-radius: 4px; }
