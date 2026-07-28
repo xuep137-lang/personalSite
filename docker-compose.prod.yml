@@ -60,8 +60,8 @@ services:
       TZ: Asia/Shanghai
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./main-app/src/main/resources/db/migration.sql:/docker-entrypoint-initdb.d/01_main.sql:ro
-      - ./restful_ex/backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/02_image_share.sql:ro
+      - ./docker/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - ./docker/schemas:/docker-entrypoint-initdb.d/schemas:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
