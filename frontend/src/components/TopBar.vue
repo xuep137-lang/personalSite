@@ -1,7 +1,7 @@
 <template>
   <nav class="topbar">
     <div class="topbar-inner container">
-      <a href="/" class="topbar-logo" @click.prevent="$router.push('/')">MySite</a>
+      <a href="/" class="topbar-logo" @click.prevent="$router.push('/')">芙凡宁の小站</a>
       <div class="topbar-links">
         <router-link to="/" class="topbar-link">首页</router-link>
         <router-link to="/projects" class="topbar-link">项目</router-link>
@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMessageStore } from '@/stores/messages'
@@ -51,12 +51,18 @@ const menuRef = ref<HTMLElement>()
 function handleClickOutside(e: MouseEvent) {
   if (menuRef.value && !menuRef.value.contains(e.target as Node)) menuOpen.value = false
 }
+// Poll unread count only when logged in
 let unreadTimer: ReturnType<typeof setInterval> | null = null
+watch(() => auth.isLoggedIn, (loggedIn) => {
+  if (loggedIn) {
+    msgStore.loadConversations()
+    unreadTimer = setInterval(() => msgStore.loadConversations(), 15000)
+  } else {
+    if (unreadTimer) { clearInterval(unreadTimer); unreadTimer = null }
+  }
+}, { immediate: true })
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  if (auth.isLoggedIn) {
-    unreadTimer = setInterval(() => msgStore.loadConversations(), 15000)
-  }
 })
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
@@ -82,7 +88,7 @@ async function handleLogout() {
   border-bottom: 1px solid var(--hairline);
 }
 .topbar-inner {
-  display: flex; align-items: center; height: 100%;
+  display: flex; align-items: center; height: 100%; padding: 0px 24px;
 }
 .topbar-logo {
   font-family: var(--font-display); font-size: 20px; font-weight: var(--weight-display);
