@@ -1,0 +1,1 @@
+import{o as e}from"./index-CTvQJ3rM.js";var t={profile:t=>e.get(`/users/${t}`),updateProfile:t=>e.put(`/users/profile`,t),projects:()=>e.get(`/projects`)};export{t};
