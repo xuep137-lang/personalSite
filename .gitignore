@@ -9,9 +9,8 @@ restful_ex/backend/target/
 
 # Node
 frontend/node_modules/
-frontend/dist/
+frontend/node_modules/
 restful_ex/frontend/node_modules/
-restful_ex/frontend/dist/
 
 # Docker
 .env
@@ -33,7 +32,7 @@ Thumbs.db
 # Logs
 *.log
 *.stackdump
-
+DESIGN.md
 # Temp
 temp.txt
 
