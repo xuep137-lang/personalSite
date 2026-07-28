@@ -51,22 +51,15 @@ const menuRef = ref<HTMLElement>()
 function handleClickOutside(e: MouseEvent) {
   if (menuRef.value && !menuRef.value.contains(e.target as Node)) menuOpen.value = false
 }
-// Poll unread count only when logged in
-let unreadTimer: ReturnType<typeof setInterval> | null = null
+// Load unread count once on login
 watch(() => auth.isLoggedIn, (loggedIn) => {
-  if (loggedIn) {
-    msgStore.loadConversations()
-    unreadTimer = setInterval(() => msgStore.loadConversations(), 15000)
-  } else {
-    if (unreadTimer) { clearInterval(unreadTimer); unreadTimer = null }
-  }
+  if (loggedIn) msgStore.loadConversations()
 }, { immediate: true })
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
 })
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
-  if (unreadTimer) clearInterval(unreadTimer)
 })
 
 function goProfile() {
