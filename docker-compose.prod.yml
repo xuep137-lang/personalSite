@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   nginx:
     image: nginx:alpine
@@ -7,81 +6,97 @@ services:
       - "443:443"
     volumes:
       - ./nginx/nginx-prod.conf:/etc/nginx/nginx.conf:ro
-      - ./frontend/dist:/usr/share/nginx/html/main-site:ro
+      - ./frontend/dist:/usr/share/nginx/html/main:ro
       - ./restful_ex/frontend/dist:/usr/share/nginx/html/image-share:ro
-      - ./certbot/conf:/etc/letsencrypt:ro
       - ./certbot/www:/var/www/certbot:ro
-    mem_limit: 64M
+      - ./certbot/conf:/etc/letsencrypt:ro
+    depends_on:
+      - main-app
+      - image-share
     restart: unless-stopped
     networks:
-      - prod-network
+      - site-network
 
   main-app:
     build: ./main-app
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=${JWT_SECRET}
       - MAIL_USERNAME=${MAIL_USERNAME}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
-      - JWT_SECRET=${JWT_SECRET}
-      - JAVA_TOOL_OPTIONS=-Xmx256m -Xms128m
-    mem_limit: 384M
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
     networks:
-      - prod-network
+      - site-network
 
   image-share:
-    build:
-      context: ./restful_ex/backend
-      dockerfile: Dockerfile
+    build: ./restful_ex/backend
+    ports:
+      - "127.0.0.1:8081:8081"
     environment:
       - JWT_SECRET=${JWT_SECRET}
-      - JAVA_TOOL_OPTIONS=-Xmx256m -Xms128m
-    mem_limit: 384M
-    volumes:
-      - ./restful_ex/backend/uploads:/app/uploads
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
     restart: unless-stopped
     networks:
-      - prod-network
+      - site-network
 
   mysql:
     image: mysql:8.0
+    ports:
+      - "127.0.0.1:3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MYSQL_DATABASE: personal_site
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./main-app/src/main/resources/db/migration.sql:/docker-entrypoint-initdb.d/01_main.sql
-      - ./restful_ex/backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/02_image_share.sql
-    mem_limit: 512M
+      - ./main-app/src/main/resources/db/migration.sql:/docker-entrypoint-initdb.d/01_main.sql:ro
+      - ./restful_ex/backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/02_image_share.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
-      - prod-network
-    command: --default-time-zone=+08:00 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+      - site-network
 
   redis:
     image: redis:7-alpine
-    mem_limit: 128M
+    ports:
+      - "127.0.0.1:6379:6379"
     restart: unless-stopped
     networks:
-      - prod-network
+      - site-network
 
   minio:
     image: minio/minio
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-minioadmin123}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
     command: server /data --console-address ":9001"
     volumes:
       - minio-data:/data
-    mem_limit: 256M
     restart: unless-stopped
     networks:
-      - prod-network
+      - site-network
 
 volumes:
   mysql-data:
   minio-data:
 
 networks:
-  prod-network:
+  site-network:
     driver: bridge
