@@ -2,9 +2,22 @@
 
 ## 服务器要求
 
-- Ubuntu 22.04
-- Docker 24+ & Docker Compose v2
+- Ubuntu 22.04（阿里云轻量 2核2G 即可）
+- **只需安装 Docker + Git**，不需要 Java、Node、Maven
 - 域名 `fuvanin.me` 和 `pin.fuvanin.me` DNS 已解析到服务器 IP
+
+### 安装 Docker
+
+```bash
+# 官方脚本（推荐）
+curl -fsSL https://get.docker.com | bash
+sudo usermod -aG docker $USER
+newgrp docker
+
+# 验证
+docker --version
+docker compose version
+```
 
 ## 快速部署
 
