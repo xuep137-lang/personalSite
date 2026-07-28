@@ -7,15 +7,14 @@
         <input v-model="form.email" class="input-text" type="email" placeholder="邮箱" />
         <div class="verify-row">
           <input v-model="form.verifyCode" class="input-text" placeholder="6位验证码" style="flex:1" />
-          <button class="btn-secondary" style="white-space:nowrap;height:44px;" :disabled="countdown>0||sending" @click="sendCode">
-            {{ sending ? '发送中...' : countdown > 0 ? `${countdown}s` : '发送验证码' }}
+          <button class="btn-secondary" style="white-space:nowrap;height:44px;" :disabled="countdown>0" @click="sendCode">
+            {{ countdown > 0 ? `${countdown}s` : '发送验证码' }}
           </button>
         </div>
         <input v-model="form.password" class="input-text" type="password" placeholder="密码 (至少6位)" />
         <button class="btn-primary" style="width:100%;" :disabled="loading" @click="handleRegister">
           {{ loading ? '注册中...' : '注册' }}
         </button>
-        <p v-if="msg" class="msg-tip" :class="{ 'msg-error': msg.includes('失败') }">{{ msg }}</p>
       </div>
       <p class="switch-link">已有账号？<router-link to="/login">立即登录</router-link></p>
     </div>
@@ -30,23 +29,19 @@ import { authApi } from '@/api/auth'
 const router = useRouter()
 const loading = ref(false)
 const countdown = ref(0)
-const sending = ref(false)
-const msg = ref('')
 const form = reactive({ username: '', email: '', password: '', verifyCode: '' })
 
 async function sendCode() {
-  if (!form.email) { msg.value = '请先输入邮箱'; return }
-  sending.value = true; msg.value = ''
-  // Lock immediately
+  if (!form.email || countdown.value > 0) return
+  // Lock immediately — before API call
   countdown.value = 60
-  const timer = setInterval(() => { countdown.value--; if (countdown.value <= 0) clearInterval(timer) }, 1000)
+  const t = setInterval(() => { countdown.value--; if (countdown.value <= 0) clearInterval(t) }, 1000)
   try {
     await authApi.sendCode(form.email)
-    msg.value = '验证码已发送'
   } catch {
-    msg.value = '发送失败，请重试'
-    countdown.value = 0  // Unlock on failure
-  } finally { sending.value = false }
+    countdown.value = 0; clearInterval(t)
+    alert('发送失败')
+  }
 }
 
 async function handleRegister() {
@@ -68,6 +63,4 @@ async function handleRegister() {
 .switch-link { text-align: center; margin-top: var(--space-lg); font-size: var(--text-body); color: var(--muted); }
 .switch-link a { color: var(--link); }
 .verify-row { display: flex; gap: var(--space-sm); }
-.msg-tip { text-align: center; font-size: 13px; color: var(--success); margin-top: -4px; }
-.msg-error { color: var(--coral); }
 </style>
