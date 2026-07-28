@@ -5,20 +5,34 @@
 
 # Maven
 main-app/target/
+restful_ex/backend/target/
 
 # Node
 frontend/node_modules/
 frontend/dist/
+restful_ex/frontend/node_modules/
+restful_ex/frontend/dist/
 
 # Docker
 .env
+.env.example
 
 # OS
 .DS_Store
 Thumbs.db
+*.stackdump
 
 # Superpowers
 .superpowers/
 
 # Logs
 *.log
+
+# Temp
+temp.txt
+doc/
+
+# User uploads
+restful_ex/backend/uploads/
+uploads/
+assets/
