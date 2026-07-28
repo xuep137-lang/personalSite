@@ -34,6 +34,7 @@ public class SecurityConfig {
                         "/api/auth/verify-email",
                         "/api/auth/refresh",
                         "/api/auth/reset-password").permitAll()
+                .requestMatchers("/ws/**").permitAll()
                 .requestMatchers(HttpMethod.GET,
                         "/api/posts/**",
                         "/api/users/**",
