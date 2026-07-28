@@ -15,24 +15,25 @@ restful_ex/frontend/dist/
 
 # Docker
 .env
-.env.example
+
+# SSL
+certbot/
+
+# Uploads
+uploads/
+restful_ex/backend/uploads/
 
 # OS
 .DS_Store
 Thumbs.db
-*.stackdump
 
 # Superpowers
 .superpowers/
 
 # Logs
 *.log
+*.stackdump
 
 # Temp
 temp.txt
-doc/
 
-# User uploads
-restful_ex/backend/uploads/
-uploads/
-assets/
